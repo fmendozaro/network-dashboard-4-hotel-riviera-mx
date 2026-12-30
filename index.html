@@ -1,0 +1,2610 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Hotel Riviera — AP Monitor & Network Diagnostics</title>
+  <style>
+    :root {
+      --bg: #090d16;
+      --bg-elevated: #111827;
+      --bg-card: #131c2e;
+      --bg-card-hover: #182338;
+      --bg-input: #0d1422;
+      --border: #1f2d45;
+      --border-strong: #2e4163;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-subtle: #64748b;
+      --accent: #0ea5e9;
+      --accent-soft: rgba(14, 165, 233, 0.14);
+      --accent-border: rgba(14, 165, 233, 0.35);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --red: #f43f5e;
+      --red-soft: rgba(244, 63, 94, 0.15);
+      --purple: #a855f7;
+      --purple-soft: rgba(168, 85, 247, 0.14);
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-elevated: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --bg-input: #f8fafc;
+      --border: #dbe3ee;
+      --border-strong: #b8c7dc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.10);
+      --accent-border: rgba(2, 132, 199, 0.30);
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.11);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.12);
+      --red: #e11d48;
+      --red-soft: rgba(225, 29, 72, 0.11);
+      --purple: #7c3aed;
+      --purple-soft: rgba(124, 58, 237, 0.10);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 92px;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      transition: all 0.15s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .mono { font-family: var(--mono); }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg-elevated) 88%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 0 13px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .btn:hover { border-color: var(--border-strong); background: var(--bg-card-hover); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #0284c7);
+      border-color: transparent;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+    }
+
+    .btn-primary:hover { filter: brightness(1.08); background: linear-gradient(135deg, #0ea5e9, #0284c7); }
+
+    .btn-danger {
+      background: var(--red-soft);
+      border-color: rgba(244, 63, 94, 0.35);
+      color: var(--red);
+    }
+
+    .btn-amber {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: var(--amber);
+    }
+
+    .btn-sm {
+      min-height: 32px;
+      padding: 0 10px;
+      font-size: 12px;
+    }
+
+    .btn-icon {
+      width: 38px;
+      padding: 0;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Alert Banners */
+    .banner {
+      border-radius: var(--radius);
+      padding: 12px 15px;
+      border: 1px solid var(--border);
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .banner.show { display: flex; }
+
+    .banner-warn {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+
+    .banner-danger {
+      background: var(--red-soft);
+      border-color: rgba(244, 63, 94, 0.45);
+    }
+
+    .banner-body { display: flex; flex-direction: column; gap: 4px; }
+    .banner-title { font-weight: 700; font-size: 13.5px; }
+    .banner-text { color: var(--text-muted); font-size: 12.5px; }
+    [data-theme="dark"] .banner-text { color: #cbd5e1; }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 768px) {
+      .kpi-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .kpi-val {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .kpi-meta {
+      font-size: 11.5px;
+      color: var(--text-subtle);
+    }
+
+    /* Controls & Tabs Bar */
+    .toolbar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+
+    .tab-btn {
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 210px;
+    }
+
+    .search-wrap svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-subtle);
+      pointer-events: none;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 13px;
+      color: var(--text);
+      outline: none;
+    }
+
+    .search-wrap .input { padding-left: 34px; }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
+
+    .filter-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-muted);
+    }
+
+    .chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .inline-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .inline-controls label {
+      font-size: 12px;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .inline-controls .select {
+      width: auto;
+      padding: 6px 9px;
+      font-size: 12px;
+    }
+
+    /* Progress Bar */
+    .scan-progress {
+      height: 3px;
+      width: 100%;
+      background: var(--bg-input);
+      border-radius: 99px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .scan-progress.active { display: block; }
+
+    .scan-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #0ea5e9, #10b981);
+      transition: width 0.25s ease;
+    }
+
+    /* Latency Visual Overview Chart */
+    .chart-panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .latency-bars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+      gap: 8px;
+      align-items: end;
+      min-height: 98px;
+      padding-top: 8px;
+    }
+
+    .lat-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .lat-bar-track {
+      width: 100%;
+      max-width: 44px;
+      height: 62px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+      padding: 2px;
+    }
+
+    .lat-bar-fill {
+      width: 100%;
+      border-radius: 4px;
+      transition: height 0.35s ease, background 0.25s ease;
+      min-height: 4px;
+    }
+
+    .lat-ms {
+      font-size: 11px;
+      font-family: var(--mono);
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .lat-name {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    /* AP Card Grid */
+    .ap-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 680px) {
+      .ap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (min-width: 1080px) {
+      .ap-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    .ap-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .ap-card:hover { border-color: var(--border-strong); }
+    .ap-card.status-online { border-top: 3px solid var(--green); }
+    .ap-card.status-warn { border-top: 3px solid var(--amber); }
+    .ap-card.status-offline { border-top: 3px solid var(--red); }
+    .ap-card.status-testing { border-top: 3px solid var(--accent); }
+    .ap-card.status-idle { border-top: 3px solid var(--border-strong); }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-id-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 3px;
+      flex-wrap: wrap;
+    }
+
+    .unit-tag {
+      font-size: 11px;
+      font-weight: 700;
+      font-family: var(--mono);
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .risk-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .risk-critical { background: var(--red-soft); color: var(--red); }
+    .risk-medium { background: var(--amber-soft); color: var(--amber); }
+    .risk-low { background: var(--green-soft); color: var(--green); }
+
+    .card-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .card-model {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    .pill-online { background: var(--green-soft); color: var(--green); }
+    .pill-online .status-dot { background: var(--green); box-shadow: 0 0 8px var(--green); }
+    .pill-warn { background: var(--amber-soft); color: var(--amber); }
+    .pill-warn .status-dot { background: var(--amber); }
+    .pill-offline { background: var(--red-soft); color: var(--red); }
+    .pill-offline .status-dot { background: var(--red); }
+    .pill-testing { background: var(--accent-soft); color: var(--accent); }
+    .pill-testing .status-dot { background: var(--accent); animation: pulse 1s infinite; }
+    .pill-idle { background: var(--bg-input); color: var(--text-subtle); border: 1px solid var(--border); }
+    .pill-idle .status-dot { background: var(--text-subtle); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.75); }
+    }
+
+    .ip-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    .ip-main {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .ip-orig {
+      font-size: 11px;
+      color: var(--text-subtle);
+      font-family: var(--mono);
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .metric-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 8px;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-subtle);
+      font-weight: 600;
+    }
+
+    .metric-val {
+      font-size: 12.5px;
+      font-weight: 700;
+      font-family: var(--mono);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sparkline-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .meta-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+    }
+
+    .meta-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px dashed color-mix(in srgb, var(--border) 70%, transparent);
+      padding-bottom: 4px;
+    }
+
+    .meta-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .meta-k { color: var(--text-subtle); flex-shrink: 0; }
+    .meta-v { color: var(--text); text-align: right; word-break: break-all; }
+
+    .note-box {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: color-mix(in srgb, var(--bg-input) 75%, transparent);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border-left: 3px solid var(--accent);
+    }
+
+    .card-actions {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+
+    .card-actions .btn {
+      padding: 0 6px;
+      font-size: 11.5px;
+      min-height: 34px;
+    }
+
+    /* Floor Map View */
+    .floor-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .floor-zone {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .floor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 11px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .floor-title {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .floor-nodes {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .map-node {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .map-node:hover { border-color: var(--accent); }
+
+    /* Table View */
+    .table-wrap {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 940px;
+      font-size: 12.5px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      background: var(--bg-input);
+      position: sticky;
+      top: 0;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: var(--bg-card-hover); }
+
+    /* Diagnostics Lab View */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 900px) {
+      .lab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .lab-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .rogue-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+    }
+
+    .rogue-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .rogue-item.detected {
+      background: var(--red-soft);
+      border-color: rgba(244, 63, 94, 0.5);
+    }
+
+    .rogue-item.clean {
+      background: var(--green-soft);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .sweep-results {
+      max-height: 220px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .sweep-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+    }
+
+    .log-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      max-height: 210px;
+      overflow-y: auto;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .log-entry {
+      display: flex;
+      gap: 8px;
+      line-height: 1.4;
+    }
+
+    .log-time { color: var(--text-subtle); flex-shrink: 0; }
+    .log-ok { color: var(--green); }
+    .log-err { color: var(--red); }
+    .log-warn { color: var(--amber); }
+    .log-info { color: var(--accent); }
+
+    .code-block {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      overflow-x: auto;
+      white-space: pre;
+      color: var(--text);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 520px) {
+      .form-grid.two-col { grid-template-columns: 1fr 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Mobile Floating Action Bar */
+    .mobile-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 45;
+      background: color-mix(in srgb, var(--bg-elevated) 92%, transparent);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 768px) {
+      .mobile-dock { display: none; }
+      body { padding-bottom: 28px; }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 78px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 80;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--accent-border);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
+            <path d="M1.42 9a16 16 0 0 1 21.16 0"></path>
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+            <line x1="12" y1="20" x2="12.01" y2="20"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Hotel Riviera — AP Monitor</div>
+          <div class="brand-sub">
+            <span>Subnet <span class="mono">192.168.100.0/24</span></span>
+            <span>|</span>
+            <span id="lastScanLabel">Not tested yet</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn btn-primary" id="btnTestAll">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+          Test All APs
+        </button>
+        <button class="btn" id="btnDeepAll" title="Run 4-sample latency and jitter burst on every unit">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+          Deep Burst
+        </button>
+        <button class="btn btn-amber" id="btnRogueScan" title="Check if any factory-reset 101.1 / 0.1 / 3.1 routers are active">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+          Rogue Check
+        </button>
+        <button class="btn btn-icon" id="btnTheme" title="Toggle light or dark theme" aria-label="Toggle theme">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Mixed Content / Protocol Warning Banner -->
+    <section class="banner banner-warn" id="protocolBanner">
+      <div class="banner-body">
+        <div class="banner-title">HTTPS Mixed-Content Notice</div>
+        <div class="banner-text">
+          You opened this page over <span class="mono">https://</span>. Browsers block HTTPS pages from probing local <span class="mono">http://192.168.100.x</span> routers. Save this HTML file locally and open it directly (<span class="mono">file://</span>) or run <span class="mono">python3 -m http.server 8080</span> on your Mac while connected to Hotel Riviera Wi-Fi.
+        </div>
+      </div>
+      <button class="btn btn-sm" id="btnCopyServeCmd">Copy Serve Command</button>
+    </section>
+
+    <!-- Rogue DHCP Alert Banner -->
+    <section class="banner banner-danger" id="rogueBanner">
+      <div class="banner-body">
+        <div class="banner-title" id="rogueBannerTitle">Rogue Factory Subnet Detected</div>
+        <div class="banner-text" id="rogueBannerText"></div>
+      </div>
+      <button class="btn btn-sm btn-danger" onclick="setView('lab')">Inspect in Lab</button>
+    </section>
+
+    <!-- KPI Overview Strip -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">Reachable Units</span>
+        <span class="kpi-val" id="kpiOnline" style="color: var(--green);">0 / 9</span>
+        <span class="kpi-meta" id="kpiOnlineMeta">Run test to probe LAN</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Offline / Timeout</span>
+        <span class="kpi-val" id="kpiOffline" style="color: var(--red);">0</span>
+        <span class="kpi-meta" id="kpiOfflineMeta">Includes unreachable slots</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Avg LAN Latency</span>
+        <span class="kpi-val mono" id="kpiAvgMs">-- ms</span>
+        <span class="kpi-meta" id="kpiFastestMeta">HTTP probe round-trip</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Gateway (.100.1)</span>
+        <span class="kpi-val" id="kpiGateway">Idle</span>
+        <span class="kpi-meta" id="kpiInternetMeta">Internet: Not tested</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Rogue Factory IPs</span>
+        <span class="kpi-val" id="kpiRogue">Unchecked</span>
+        <span class="kpi-meta">101.1 / 0.1 / 3.1 / 102.1</span>
+      </div>
+    </section>
+
+    <!-- Live Latency Visual Strip -->
+    <section class="chart-panel">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">Live Reachability & Response Latency Map</div>
+          <div class="panel-sub">Click any unit bar to run an instant single-unit probe</div>
+        </div>
+        <div class="inline-controls">
+          <label>
+            Timeout:
+            <select class="select" id="selectTimeout">
+              <option value="1500">1.5s (Fast)</option>
+              <option value="2500" selected>2.5s (Balanced)</option>
+              <option value="4000">4.0s (Strict)</option>
+              <option value="6000">6.0s (Weak Wi-Fi)</option>
+            </select>
+          </label>
+          <label>
+            Auto-Poll:
+            <select class="select" id="selectPoll">
+              <option value="0" selected>Off</option>
+              <option value="15000">Every 15s</option>
+              <option value="30000">Every 30s</option>
+              <option value="60000">Every 60s</option>
+            </select>
+          </label>
+        </div>
+      </div>
+      <div class="scan-progress" id="scanProgress"><div class="scan-progress-fill" id="scanProgressFill"></div></div>
+      <div class="latency-bars" id="latencyBars"></div>
+    </section>
+
+    <!-- Toolbar: Views, Search, Floor Filters, Utility Actions -->
+    <section class="toolbar">
+      <div class="toolbar-row">
+        <div class="tabs" role="tablist">
+          <button class="tab-btn active" data-view="cards" onclick="setView('cards')">Cards</button>
+          <button class="tab-btn" data-view="map" onclick="setView('map')">Floor Map</button>
+          <button class="tab-btn" data-view="table" onclick="setView('table')">Master Table</button>
+          <button class="tab-btn" data-view="lab" onclick="setView('lab')">Test Lab & Import</button>
+        </div>
+
+        <div class="search-wrap">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input class="input" id="searchInput" type="search" placeholder="Search name, IP, MAC, BSSID (e.g. b8:21, bd:f1, c3:20)..." />
+        </div>
+
+        <div class="inline-controls">
+          <button class="btn btn-sm" id="btnAddDevice">+ Add AP</button>
+          <button class="btn btn-sm" id="btnExportCsv">Export CSV</button>
+          <button class="btn btn-sm" id="btnExportJson">Export JSON</button>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="filter-chips" id="floorFilters">
+          <button class="chip active" data-floor="ALL">All (9)</button>
+          <button class="chip" data-floor="Reception / Server">Reception</button>
+          <button class="chip" data-floor="Piso 3">Piso 3</button>
+          <button class="chip" data-floor="Piso 1">Piso 1</button>
+          <button class="chip" data-floor="Piso 0 & Garden">Piso 0 & Garden</button>
+          <button class="chip" data-floor="TBD">TBD</button>
+        </div>
+
+        <div class="filter-chips" id="statusFilters">
+          <button class="chip active" data-status="ALL">Any Status</button>
+          <button class="chip" data-status="online">Online</button>
+          <button class="chip" data-status="offline">Offline</button>
+          <button class="chip" data-status="critical">High Risk</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- View 1: Cards Grid -->
+    <section id="viewCards" class="ap-grid"></section>
+
+    <!-- View 2: Floor Map -->
+    <section id="viewMap" class="floor-stack hidden"></section>
+
+    <!-- View 3: Master Table -->
+    <section id="viewTable" class="table-wrap hidden"></section>
+
+    <!-- View 4: Test Lab & Terminal Import -->
+    <section id="viewLab" class="lab-grid hidden">
+      <!-- Rogue Factory Scanner -->
+      <div class="lab-card">
+        <div class="panel-header" style="margin-bottom: 0;">
+          <div>
+            <div class="panel-title">Rogue Factory-Reset Scanner</div>
+            <div class="panel-sub">Detects unconfigured units broadcasting default subnets on the live LAN</div>
+          </div>
+          <button class="btn btn-sm btn-amber" onclick="runRogueScan()">Scan Now</button>
+        </div>
+        <div class="rogue-list" id="rogueList"></div>
+      </div>
+
+      <!-- Custom IP / Subnet Range Hunter -->
+      <div class="lab-card">
+        <div class="panel-header" style="margin-bottom: 0;">
+          <div>
+            <div class="panel-title">Lost AP Subnet Hunter</div>
+            <div class="panel-sub">Probe a range of IPs on 192.168.100.x to find APs moved by Bridge Mode DHCP</div>
+          </div>
+        </div>
+        <div class="form-grid two-col">
+          <div class="field">
+            <label for="sweepPrefix">Subnet Prefix</label>
+            <input class="input mono" id="sweepPrefix" value="192.168.100." />
+          </div>
+          <div class="field">
+            <label>Host Range (Start - End)</label>
+            <div style="display: flex; gap: 6px;">
+              <input class="input mono" id="sweepStart" type="number" min="1" max="254" value="235" />
+              <input class="input mono" id="sweepEnd" type="number" min="1" max="254" value="254" />
+            </div>
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-primary btn-sm" id="btnRunSweep">Run Range Sweep</button>
+          <button class="btn btn-sm" id="btnSweepDhcp">Quick Scan .2 - .60 (DHCP Pool)</button>
+          <button class="btn btn-sm" id="btnStopSweep" disabled>Stop</button>
+        </div>
+        <div class="sweep-results" id="sweepResults">
+          <div class="panel-sub">No sweep run yet. Use this if Bridge Mode reset an AP from .24x to a dynamic IP.</div>
+        </div>
+      </div>
+
+      <!-- macOS Terminal Command Generator + ARP Output Importer -->
+      <div class="lab-card">
+        <div class="panel-header" style="margin-bottom: 0;">
+          <div>
+            <div class="panel-title">macOS Terminal Audit & ARP Importer</div>
+            <div class="panel-sub">For true ICMP ping + MAC verification (bypasses browser CORS limits)</div>
+          </div>
+          <button class="btn btn-sm" id="btnCopyMacScript">Copy Zsh Script</button>
+        </div>
+        <div class="code-block" id="macScriptBox"></div>
+        <div class="field">
+          <label for="arpImportInput">Paste Terminal Output Here to Sync Status & MACs into Dashboard</label>
+          <textarea class="textarea mono" id="arpImportInput" rows="4" placeholder="Paste lines like: 192.168.100.242  ONLINE  MAC: 20:5d:0d:3c:bd:f0  or standard arp -a output..."></textarea>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button class="btn btn-primary btn-sm" id="btnImportArp">Parse & Sync Results</button>
+          <button class="btn btn-sm" id="btnResetDefaults">Reset Inventory to Defaults</button>
+        </div>
+      </div>
+
+      <!-- Live Diagnostic Event Log -->
+      <div class="lab-card">
+        <div class="panel-header" style="margin-bottom: 0;">
+          <div>
+            <div class="panel-title">Live Diagnostic Log</div>
+            <div class="panel-sub">Timestamped probe responses, jitter warnings, and gateway checks</div>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <button class="btn btn-sm" id="btnTestInternet">Test Internet</button>
+            <button class="btn btn-sm" id="btnClearLog">Clear</button>
+          </div>
+        </div>
+        <div class="log-box" id="logBox"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Quick Action Dock -->
+  <nav class="mobile-dock" aria-label="Quick mobile actions">
+    <button class="btn btn-primary" onclick="testAllDevices(false)">Test All</button>
+    <button class="btn btn-amber" onclick="runRogueScan()">Rogue Check</button>
+    <button class="btn" onclick="setView('lab')">Test Lab</button>
+  </nav>
+
+  <!-- Edit / Add AP Modal -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+      <div class="modal-header">
+        <div class="panel-title" id="editModalTitle">Edit Access Point</div>
+        <button class="btn btn-sm" onclick="closeModal('editModal')">Close</button>
+      </div>
+      <form id="editForm" class="form-grid two-col">
+        <input type="hidden" id="fId" />
+        <div class="field">
+          <label for="fUnit">Unit ID</label>
+          <input class="input mono" id="fUnit" required />
+        </div>
+        <div class="field">
+          <label for="fName">AP Name</label>
+          <input class="input" id="fName" required />
+        </div>
+        <div class="field">
+          <label for="fBrand">Brand & Model</label>
+          <input class="input" id="fBrand" required />
+        </div>
+        <div class="field">
+          <label for="fFloor">Floor / Zone</label>
+          <select class="select" id="fFloor">
+            <option>Reception / Server</option>
+            <option>Piso 3</option>
+            <option>Piso 1</option>
+            <option>Piso 0 & Garden</option>
+            <option>TBD</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fLocation">Room / Exact Location</label>
+          <input class="input" id="fLocation" />
+        </div>
+        <div class="field">
+          <label for="fIp">Target Static IP</label>
+          <input class="input mono" id="fIp" required />
+        </div>
+        <div class="field">
+          <label for="fOrigIp">Original Factory LAN IP</label>
+          <input class="input mono" id="fOrigIp" />
+        </div>
+        <div class="field">
+          <label for="fRole">Mode & DHCP Rule</label>
+          <input class="input" id="fRole" />
+        </div>
+        <div class="field">
+          <label for="fMac">Base / Sticker MAC</label>
+          <input class="input mono" id="fMac" />
+        </div>
+        <div class="field">
+          <label for="fBssids">Wi-Fi BSSIDs (2.4G / 5G)</label>
+          <input class="input mono" id="fBssids" />
+        </div>
+        <div class="field">
+          <label for="fCh24">Target 2.4 GHz Channel</label>
+          <input class="input" id="fCh24" />
+        </div>
+        <div class="field">
+          <label for="fCh5">Target 5 GHz Channel</label>
+          <input class="input" id="fCh5" />
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="fNotes">Field Notes & Local Checklist</label>
+          <textarea class="textarea" id="fNotes" rows="3"></textarea>
+        </div>
+        <div style="grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 8px; margin-top: 4px;">
+          <button type="button" class="btn btn-danger btn-sm" id="btnDeleteDevice">Delete</button>
+          <div style="display: flex; gap: 8px;">
+            <button type="button" class="btn btn-sm" onclick="closeModal('editModal')">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Troubleshoot Modal -->
+  <div class="modal-backdrop" id="helpModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle">
+      <div class="modal-header">
+        <div class="panel-title" id="helpModalTitle">Troubleshooting Guide</div>
+        <button class="btn btn-sm" onclick="closeModal('helpModal')">Close</button>
+      </div>
+      <div id="helpModalBody" style="display: flex; flex-direction: column; gap: 10px; font-size: 13px;"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "hotel_riviera_ap_monitor_v2";
+    const THEME_KEY = "hotel_riviera_ap_theme_v2";
+
+    const DEFAULT_DEVICES = [
+      {
+        id: "gw",
+        unit: "GW",
+        name: "Main Router (Totalplay)",
+        brand: "FiberHome HG6145F1",
+        floor: "Reception / Server",
+        location: "Server / Reception",
+        origIp: "192.168.100.1",
+        ip: "192.168.100.1",
+        role: "Gateway + DHCP ON (.20-.230)",
+        mac: "f4:fb:b8:2a:24:f8",
+        bssids: "Verify (:f8 / :fc)",
+        ch24: "Ch 1 (20 MHz)",
+        ch5: "Ch 36 (80 MHz)",
+        risk: "low",
+        riskLabel: "Primary Gateway",
+        family: "fiberhome-gw",
+        notes: "Primary gateway and DHCP server (.20-.230). Add DHCP static IP reservations here for AP MACs (.241-.248)."
+      },
+      {
+        id: "ap1",
+        unit: "AP 1",
+        name: "Lucky",
+        brand: "Huawei AP (Model TBD)",
+        floor: "Piso 0 & Garden",
+        location: "Piso 0, Cubo Uno",
+        origIp: "192.168.101.1",
+        ip: "192.168.100.241",
+        role: "Bridge / AP Mode (DHCP OFF)",
+        mac: "04:C1:D8:8D:C3:13",
+        bssids: "2.4G: c3:1c | 5G: c3:20",
+        ch24: "Ch 1 (20 MHz)",
+        ch5: "Ch 149 (80 MHz)",
+        risk: "medium",
+        riskLabel: "Resets to 101.1",
+        family: "huawei-ap",
+        notes: "Reverts to 192.168.101.1 + DHCP ON after hard reset. Verify exact model from rear sticker."
+      },
+      {
+        id: "ap2",
+        unit: "AP 2",
+        name: "Panqui",
+        brand: "FiberHome SR1041E (RP0102)",
+        floor: "Piso 3",
+        location: "Piso 3, Cubo 2",
+        origIp: "192.168.101.1",
+        ip: "192.168.100.242",
+        role: "Bridge / AP Mode (DHCP OFF)",
+        mac: "20:5D:0D:3C:BD:F0",
+        bssids: "2.4G: bd:f1 | 5G: bd:f5",
+        ch24: "Ch 1 (20 MHz)",
+        ch5: "Ch 149 (80 MHz)",
+        risk: "medium",
+        riskLabel: "Resets to 101.1",
+        family: "fiberhome-ap",
+        notes: "Move 5G from Ch 48 to Ch 149 (80 MHz). Keep Use DNS Proxy + DHCP OFF (or 1.1.1.1 / 8.8.8.8). Plug wired uplink into LAN port."
+      },
+      {
+        id: "ap3",
+        unit: "AP 3",
+        name: "Francis",
+        brand: "Huawei OptiXstar K562e-10",
+        floor: "Piso 1",
+        location: "Piso 1, Cubo 1",
+        origIp: "192.168.101.1",
+        ip: "192.168.100.243",
+        role: "Bridge / AP Mode (DHCP OFF)",
+        mac: "F0:C8:B5:88:7B:A4",
+        bssids: "5G: f0:c8:b5:88:7b:a8 (:9F)",
+        ch24: "Ch 6 (20 MHz)",
+        ch5: "Ch 36 (80 MHz)",
+        risk: "medium",
+        riskLabel: "Resets to 101.1",
+        family: "huawei-ap",
+        notes: "AX3000 Wi-Fi 6. Keep 5G at 80 MHz (no 160 MHz). Bind Base MAC to .243 in main router DHCP reservation."
+      },
+      {
+        id: "ap4",
+        unit: "AP 4",
+        name: "Iggi",
+        brand: "Huawei OptiXstar K562e-10",
+        floor: "Piso 3",
+        location: "Piso 3, Cubo 2",
+        origIp: "192.168.101.1",
+        ip: "192.168.100.244",
+        role: "Bridge / AP Mode (DHCP OFF)",
+        mac: "F0:C8:B5:88:48:D8",
+        bssids: "Base alt: :D2 (Verify Wi-Fi)",
+        ch24: "Ch 11 (20 MHz)",
+        ch5: "Ch 36 (80 MHz)",
+        risk: "medium",
+        riskLabel: "Resets to 101.1",
+        family: "huawei-ap",
+        notes: "AX3000 Wi-Fi 6. Configure offline first. Bind Base MAC to .244 in main router DHCP reservation."
+      },
+      {
+        id: "ap5",
+        unit: "AP 5",
+        name: "Tenda",
+        brand: "Tenda BE5100 (Verify Sticker)",
+        floor: "Piso 3",
+        location: "3rd Floor Hallway",
+        origIp: "192.168.0.1",
+        ip: "192.168.100.245",
+        role: "AP Mode (DHCP OFF)",
+        mac: "B8:3A:08:A6:B8:10",
+        bssids: "2.4G: b8:21 | 5G: b8:31",
+        ch24: "Ch 6 (20 MHz)",
+        ch5: "Ch 149 (80 MHz)",
+        risk: "medium",
+        riskLabel: "Resets to 0.1",
+        family: "tenda-ap",
+        notes: "Move 2.4G off overlapping Ch 8 to Ch 6; move 5G off Ch 36 to Ch 149. Use WAN/2.5G port when formal AP Mode is enabled."
+      },
+      {
+        id: "ap6",
+        unit: "AP 6",
+        name: "Huawei AX2",
+        brand: "Huawei WiFi AX2 (WS7001 V2)",
+        floor: "Piso 0 & Garden",
+        location: "Garden / Terrace",
+        origIp: "192.168.3.1",
+        ip: "192.168.100.246",
+        role: "Bridge / AP Mode (DHCP OFF)",
+        mac: "04:C1:D8:8D:C1:84",
+        bssids: "2.4G: 04:c1:d8:8d:c1:84",
+        ch24: "Ch 11 (20 MHz)",
+        ch5: "Ch 149 (80 MHz)",
+        risk: "medium",
+        riskLabel: "Resets to 3.1",
+        family: "huawei-ap",
+        notes: "Narrow 2.4G width from 40 MHz (300 Mbps) to 20 MHz (144 Mbps) on Ch 11. Bind MAC to .246 on main router."
+      },
+      {
+        id: "ap7",
+        unit: "AP 7",
+        name: "Secondary ONT X6",
+        brand: "Huawei HG8145X6-10",
+        floor: "TBD",
+        location: "TBD (Secondary ONT)",
+        origIp: "192.168.100.1",
+        ip: "192.168.100.247",
+        role: "Wired LAN-to-LAN AP (DHCP OFF)",
+        mac: "88:C2:27:AD:3D:A1",
+        bssids: "Verify after config",
+        ch24: "Ch 1 (20 MHz)",
+        ch5: "Ch 36 (80 MHz)",
+        risk: "critical",
+        riskLabel: "CRITICAL: 100.1 Clash",
+        family: "huawei-ont",
+        notes: "HIGH RISK: Factory defaults to 192.168.100.1 (crashes main gateway). Configure offline first; verify LAN 1-4 are Layer 3; power cycle."
+      },
+      {
+        id: "ap8",
+        unit: "AP 8",
+        name: "Secondary ONT V5",
+        brand: "Huawei EchoLife HG8145V5",
+        floor: "Piso 1",
+        location: "Piso 1, Cubo 2",
+        origIp: "192.168.100.1",
+        ip: "192.168.100.248",
+        role: "Wired LAN-to-LAN AP (DHCP OFF)",
+        mac: "Verify sticker / ARP",
+        bssids: "Verify after config",
+        ch24: "Ch 11 (20 MHz)",
+        ch5: "Ch 149 (80 MHz)",
+        risk: "critical",
+        riskLabel: "CRITICAL: 100.1 Clash",
+        family: "huawei-ont",
+        notes: "HIGH RISK: Factory defaults to 192.168.100.1. Legacy Wi-Fi 5 (AC1200). Configure offline first; plug uplink into LAN 1 or LAN 2."
+      }
+    ];
+
+    const ROGUE_TARGETS = [
+      { ip: "192.168.101.1", label: "FiberHome / K562e-10 Default", hint: "AP 1, AP 2, AP 3, or AP 4 reset to Router Mode" },
+      { ip: "192.168.0.1", label: "Tenda / Steren Default", hint: "AP 5 Tenda or Steren Mesh unit on LAN" },
+      { ip: "192.168.3.1", label: "Huawei AX2 Default", hint: "AP 6 Huawei AX2 reset to Router Mode" },
+      { ip: "192.168.102.1", label: "Secondary Sub-router", hint: "Legacy test subnet detected" }
+    ];
+
+    const TROUBLESHOOT_PLAYBOOKS = {
+      "huawei-ap": {
+        title: "Huawei K562e-10 / AX2 Reachability Fix",
+        steps: [
+          "Bridge Mode on Huawei units automatically switches the management IP to DHCP Client, overwriting any static .24x IP you entered beforehand.",
+          "Leave the Huawei in Bridge Mode (all Ethernet ports auto-sense WAN/LAN).",
+          "Log into the Main Router (192.168.100.1) -> Network -> LAN -> DHCP Static IP Configuration and bind this AP's Base MAC to its target .24x IP.",
+          "Power cycle the Huawei AP once and re-run Test All. If still missing, run the Lost AP Subnet Hunter (.2 - .60) to see what DHCP IP it grabbed."
+        ]
+      },
+      "tenda-ap": {
+        title: "Tenda AP Mode Reachability Fix",
+        steps: [
+          "Enabling formal AP Mode on Tenda disables its local DHCP server and switches management to dynamic IP from 192.168.100.1.",
+          "Verify the hotel uplink cable is plugged into the WAN / 2.5G port (check for solid/blinking port LED).",
+          "Bind MAC B8:3A:08:A6:B8:10 to 192.168.100.245 inside the Main Router DHCP reservation table, or run the Subnet Hunter to locate its current dynamic IP.",
+          "Once reachable, confirm 2.4 GHz is set to Channel 6 (20 MHz) and 5 GHz to Channel 149 (80 MHz)."
+        ]
+      },
+      "fiberhome-ap": {
+        title: "FiberHome SR1041E Reachability Fix",
+        steps: [
+          "When configured manually via Basic Setup -> LAN -> IPv4 Configuration with DHCP OFF, plug the hotel uplink cable into a LAN port (not WAN).",
+          "Use DNS Proxy + DHCP OFF (or Set Manually with 1.1.1.1 / 8.8.8.8) so the form saves cleanly.",
+          "If browser probe times out while Wi-Fi works, check whether EasyMesh Agent mode changed the IP via DHCP, or test http://192.168.100.242 directly in a new tab.",
+          "Confirm your Mac/phone is back on 192.168.100.x (not stuck on 192.168.101.x from offline configuration)."
+        ]
+      },
+      "huawei-ont": {
+        title: "Huawei ONT (HG8145X6-10 / V5) Reachability Fix",
+        steps: [
+          "CRITICAL: Never plug a factory-reset HG8145 unit into the hotel LAN; it defaults to 192.168.100.1 and crashes the main Totalplay gateway.",
+          "Connect offline first, change LAN IP to .247 or .248, disable DHCP Server, and check LAN -> LAN Port Work Mode so LAN 1-4 are set to Layer 3 (Route), not L2/IPTV.",
+          "Plug the hotel wall cable into LAN 1 (or try LAN 2 if LAN 1 is bound to IPTV) and perform a full power cycle.",
+          "ISP ONT firmware often drops ICMP ping; test with Open Admin or HTTP probe rather than relying only on terminal ping."
+        ]
+      },
+      "fiberhome-gw": {
+        title: "Main Router (192.168.100.1) Check",
+        steps: [
+          "Confirm your Mac or iPhone is connected to Hotel Riviera Wi-Fi (or wired Ethernet) with VPN disabled.",
+          "Check your device IP: it must be 192.168.100.x with Router 192.168.100.1.",
+          "If 192.168.100.1 stops responding across the building, unplug any recently added HG8145V5 or HG8145X6-10 immediately (100.1 gateway collision)."
+        ]
+      }
+    };
+
+    let devices = loadDevices();
+    let state = {};
+    let rogueState = {};
+    let currentView = "cards";
+    let floorFilter = "ALL";
+    let statusFilter = "ALL";
+    let searchTerm = "";
+    let pollTimer = null;
+    let sweepAbort = false;
+
+    devices.forEach(d => {
+      state[d.id] = {
+        status: "idle", // idle | testing | online | warn | offline
+        latency: null,
+        avgLatency: null,
+        jitter: null,
+        successRate: null,
+        history: [],
+        detail: "Not tested yet",
+        lastChecked: null,
+        arpMac: null
+      };
+    });
+
+    function loadDevices() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DEVICES));
+    }
+
+    function saveDevices() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(devices));
+      } catch (e) {}
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY) || "dark";
+      document.documentElement.setAttribute("data-theme", saved);
+    }
+
+    function toggleTheme() {
+      const curr = document.documentElement.getAttribute("data-theme") || "dark";
+      const next = curr === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem(THEME_KEY, next);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function addLog(msg, level = "info") {
+      const box = document.getElementById("logBox");
+      const now = new Date().toLocaleTimeString([], { hour12: false });
+      const row = document.createElement("div");
+      row.className = "log-entry";
+      row.innerHTML = `<span class="log-time">[${now}]</span><span class="log-${level}">${escapeHtml(msg)}</span>`;
+      box.prepend(row);
+      while (box.children.length > 80) box.removeChild(box.lastChild);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Core HTTP reachability probe (works over file:// and http://localhost on local LAN)
+    async function probeHttp(ip, timeoutMs = 2500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      const start = performance.now();
+      const cacheBuster = Date.now() + "-" + Math.random().toString(36).slice(2, 7);
+      const url = `http://${ip}/?_probe=${cacheBuster}`;
+
+      try {
+        await fetch(url, {
+          mode: "no-cors",
+          cache: "no-store",
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        const ms = Math.max(1, Math.round(performance.now() - start));
+        return { ok: true, state: "online", ms, detail: `HTTP reachable (${ms} ms)` };
+      } catch (err) {
+        clearTimeout(timer);
+        const ms = Math.max(1, Math.round(performance.now() - start));
+        if (err && err.name === "AbortError") {
+          return { ok: false, state: "offline", ms: null, detail: `Timeout after ${timeoutMs} ms` };
+        }
+        // If browser is on HTTPS, Mixed Content blocks instantly in <20ms with TypeError
+        if (location.protocol === "https:") {
+          return { ok: false, state: "warn", ms: null, detail: "Blocked by HTTPS mixed content" };
+        }
+        // Fast TCP RST or HTTPS-only redirect often rejects well under timeout (<350ms)
+        if (ms < Math.min(350, timeoutMs * 0.35)) {
+          return { ok: true, state: "warn", ms, detail: `Host active / HTTP reset (${ms} ms)` };
+        }
+        return { ok: false, state: "offline", ms: null, detail: `Unreachable (${ms} ms)` };
+      }
+    }
+
+    async function testSingleDevice(id, burst = false) {
+      const dev = devices.find(d => d.id === id);
+      if (!dev) return;
+      const st = state[id];
+      const timeoutMs = Number(document.getElementById("selectTimeout").value) || 2500;
+
+      st.status = "testing";
+      st.detail = burst ? "Running 4-sample burst..." : "Probing HTTP port 80...";
+      renderAll();
+
+      const samples = burst ? 4 : 1;
+      const rtts = [];
+      let successes = 0;
+      let lastRes = null;
+
+      for (let i = 0; i < samples; i++) {
+        const res = await probeHttp(dev.ip, timeoutMs);
+        lastRes = res;
+        if (res.ok && res.ms !== null) {
+          successes++;
+          rtts.push(res.ms);
+          st.history.push(res.ms);
+          if (st.history.length > 10) st.history.shift();
+        } else {
+          st.history.push(null);
+          if (st.history.length > 10) st.history.shift();
+        }
+        if (burst && i < samples - 1) {
+          await new Promise(r => setTimeout(r, 140));
+        }
+      }
+
+      st.lastChecked = new Date().toLocaleTimeString([], { hour12: false });
+      st.successRate = Math.round((successes / samples) * 100);
+
+      if (rtts.length > 0) {
+        const avg = Math.round(rtts.reduce((a, b) => a + b, 0) / rtts.length);
+        const min = Math.min(...rtts);
+        const max = Math.max(...rtts);
+        const jitter = max - min;
+        st.latency = rtts[rtts.length - 1];
+        st.avgLatency = avg;
+        st.jitter = burst ? jitter : st.jitter;
+        st.status = (lastRes.state === "warn" || avg > 180 || st.successRate < 100) ? "warn" : "online";
+        st.detail = burst
+          ? `${successes}/${samples} ok | avg ${avg}ms (jitter ${jitter}ms)`
+          : lastRes.detail;
+        addLog(`${dev.unit} ${dev.name} (${dev.ip}): ${st.detail}`, st.status === "online" ? "ok" : "warn");
+      } else {
+        st.latency = null;
+        st.avgLatency = null;
+        st.status = lastRes.state === "warn" ? "warn" : "offline";
+        st.detail = lastRes.detail;
+        addLog(`${dev.unit} ${dev.name} (${dev.ip}): ${st.detail}`, st.status === "warn" ? "warn" : "err");
+      }
+
+      document.getElementById("lastScanLabel").textContent = "Last checked " + st.lastChecked;
+      renderAll();
+    }
+
+    async function testAllDevices(burst = false) {
+      const btn = document.getElementById(burst ? "btnDeepAll" : "btnTestAll");
+      const bar = document.getElementById("scanProgress");
+      const fill = document.getElementById("scanProgressFill");
+      btn.disabled = true;
+      bar.classList.add("active");
+      fill.style.width = "8%";
+      addLog(burst ? "Starting 4-sample Deep Burst across all units..." : "Starting full LAN reachability test...", "info");
+
+      let done = 0;
+      const total = devices.length;
+
+      // Run in parallel batches of 3 to avoid browser socket congestion
+      const batchSize = 3;
+      for (let i = 0; i < devices.length; i += batchSize) {
+        const chunk = devices.slice(i, i + batchSize);
+        await Promise.all(chunk.map(async d => {
+          await testSingleDevice(d.id, burst);
+          done++;
+          fill.style.width = Math.round((done / total) * 100) + "%";
+        }));
+      }
+
+      await testInternetUplink(true);
+
+      setTimeout(() => {
+        bar.classList.remove("active");
+        fill.style.width = "0%";
+      }, 600);
+      btn.disabled = false;
+      showToast(burst ? "Deep burst test complete" : "All AP checks complete");
+    }
+
+    async function testInternetUplink(silent = false) {
+      const meta = document.getElementById("kpiInternetMeta");
+      meta.textContent = "Internet: Checking...";
+      const controller = new AbortController();
+      const t = setTimeout(() => controller.abort(), 3500);
+      const start = performance.now();
+      try {
+        await fetch("https://www.gstatic.com/generate_204?_t=" + Date.now(), {
+          mode: "no-cors",
+          cache: "no-store",
+          signal: controller.signal
+        });
+        clearTimeout(t);
+        const ms = Math.round(performance.now() - start);
+        meta.textContent = `Internet: Online (${ms} ms)`;
+        if (!silent) addLog(`Internet uplink reachable (${ms} ms)`, "ok");
+      } catch (e) {
+        clearTimeout(t);
+        meta.textContent = "Internet: Offline / Blocked";
+        if (!silent) addLog("External internet check failed or timed out", "err");
+      }
+    }
+
+    async function runRogueScan() {
+      const btn = document.getElementById("btnRogueScan");
+      btn.disabled = true;
+      addLog("Scanning for rogue factory-reset subnets (101.1, 0.1, 3.1, 102.1)...", "warn");
+
+      const detected = [];
+      await Promise.all(ROGUE_TARGETS.map(async t => {
+        rogueState[t.ip] = { status: "testing", detail: "Probing..." };
+        renderRogueList();
+        const res = await probeHttp(t.ip, 1800);
+        if (res.ok && res.state === "online") {
+          rogueState[t.ip] = { status: "detected", detail: `LIVE ROGUE UNIT (${res.ms} ms)` };
+          detected.push(t);
+          addLog(`ALERT: Rogue factory IP ${t.ip} (${t.label}) responded in ${res.ms} ms!`, "err");
+        } else {
+          rogueState[t.ip] = { status: "clean", detail: "Not detected (Clean)" };
+        }
+      }));
+
+      renderRogueList();
+      const kpiRogue = document.getElementById("kpiRogue");
+      const banner = document.getElementById("rogueBanner");
+      if (detected.length > 0) {
+        kpiRogue.textContent = `${detected.length} Found`;
+        kpiRogue.style.color = "var(--red)";
+        document.getElementById("rogueBannerTitle").textContent = `Rogue Factory IP Active: ${detected.map(d => d.ip).join(", ")}`;
+        document.getElementById("rogueBannerText").textContent = detected.map(d => `${d.ip} (${d.hint})`).join(" | ") + ". Unplug and configure offline immediately.";
+        banner.classList.add("show");
+        showToast("Warning: Rogue factory IP detected on LAN");
+      } else {
+        kpiRogue.textContent = "0 Clean";
+        kpiRogue.style.color = "var(--green)";
+        banner.classList.remove("show");
+        addLog("Rogue factory IP scan clean: no 101.1 / 0.1 / 3.1 / 102.1 devices responded.", "ok");
+        showToast("Rogue check clean: no factory subnets found");
+      }
+      btn.disabled = false;
+    }
+
+    async function runSubnetSweep(customStart, customEnd) {
+      const prefix = document.getElementById("sweepPrefix").value.trim();
+      const start = customStart ?? Number(document.getElementById("sweepStart").value);
+      const end = customEnd ?? Number(document.getElementById("sweepEnd").value);
+      if (!prefix || isNaN(start) || isNaN(end) || start > end) {
+        showToast("Enter a valid subnet prefix and IP range");
+        return;
+      }
+
+      sweepAbort = false;
+      document.getElementById("btnRunSweep").disabled = true;
+      document.getElementById("btnSweepDhcp").disabled = true;
+      document.getElementById("btnStopSweep").disabled = false;
+
+      const out = document.getElementById("sweepResults");
+      out.innerHTML = `<div class="panel-sub">Sweeping ${escapeHtml(prefix)}${start} to ${escapeHtml(prefix)}${end}...</div>`;
+      addLog(`Started subnet sweep: ${prefix}${start}-${end}`, "info");
+
+      const found = [];
+      const ips = [];
+      for (let i = start; i <= end; i++) ips.push(prefix + i);
+
+      const batchSize = 8;
+      for (let i = 0; i < ips.length; i += batchSize) {
+        if (sweepAbort) break;
+        const batch = ips.slice(i, i + batchSize);
+        await Promise.all(batch.map(async ip => {
+          const res = await probeHttp(ip, 1200);
+          if (res.ok) {
+            const known = devices.find(d => d.ip === ip);
+            found.push({ ip, ms: res.ms, state: res.state, known });
+            renderSweepResults(found, i + batch.length, ips.length);
+          }
+        }));
+      }
+
+      if (found.length === 0) {
+        out.innerHTML = `<div class="panel-sub">Sweep finished (${ips.length} IPs checked). No HTTP-responding hosts found in this range.</div>`;
+      } else {
+        renderSweepResults(found, ips.length, ips.length);
+      }
+
+      addLog(`Subnet sweep finished: ${found.length} responding host(s) found.`, found.length ? "ok" : "info");
+      document.getElementById("btnRunSweep").disabled = false;
+      document.getElementById("btnSweepDhcp").disabled = false;
+      document.getElementById("btnStopSweep").disabled = true;
+    }
+
+    function renderSweepResults(found, checked, total) {
+      const out = document.getElementById("sweepResults");
+      const sorted = [...found].sort((a, b) => Number(a.ip.split(".").pop()) - Number(b.ip.split(".").pop()));
+      out.innerHTML = `<div class="panel-sub" style="margin-bottom:4px;">Checked ${Math.min(checked, total)} / ${total} — Found ${found.length} active host(s)</div>` +
+        sorted.map(item => `
+          <div class="sweep-row">
+            <div>
+              <strong>${escapeHtml(item.ip)}</strong>
+              <span style="color:var(--text-muted); margin-left:8px;">${item.known ? escapeHtml(item.known.unit + " " + item.known.name) : "Unlisted / Dynamic Host"}</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="color:${item.state === "online" ? "var(--green)" : "var(--amber)"};">${item.ms} ms</span>
+              <a class="btn btn-sm" href="http://${encodeURIComponent(item.ip)}" target="_blank" rel="noopener">Open</a>
+            </div>
+          </div>
+        `).join("");
+    }
+
+    function buildMacScript() {
+      const ips = devices.map(d => d.ip).join(" ");
+      return `for ip in ${ips}; do
+  if ping -c 1 -W 500 "$ip" >/dev/null 2>&1; then
+    mac=$(arp -n "$ip" | awk '{print $4}')
+    printf "%-16s ONLINE   MAC: %s\\n" "$ip" "\${mac:-unknown}"
+  else
+    printf "%-16s OFFLINE  MAC: -\\n" "$ip"
+  fi
+done`;
+    }
+
+    function parseArpImport() {
+      const text = document.getElementById("arpImportInput").value.trim();
+      if (!text) {
+        showToast("Paste Terminal output first");
+        return;
+      }
+
+      const lines = text.split(/\r?\n/);
+      let updated = 0;
+
+      lines.forEach(line => {
+        const ipMatch = line.match(/\b(\d{1,3}(?:\.\d{1,3}){3})\b/);
+        if (!ipMatch) return;
+        const ip = ipMatch[1];
+        const dev = devices.find(d => d.ip === ip);
+        if (!dev) return;
+
+        const macMatch = line.match(/\b([0-9a-fA-F]{1,2}(?::[0-9a-fA-F]{1,2}){5})\b/);
+        const isOffline = /OFFLINE|incomplete/i.test(line);
+        const isOnline = /ONLINE/i.test(line) || (macMatch && !isOffline);
+
+        const st = state[dev.id];
+        st.lastChecked = new Date().toLocaleTimeString([], { hour12: false });
+        if (isOnline) {
+          st.status = "online";
+          st.arpMac = macMatch ? macMatch[1].toUpperCase() : null;
+          st.detail = st.arpMac ? `Terminal verified (${st.arpMac})` : "Terminal ping ONLINE";
+          updated++;
+        } else if (isOffline) {
+          st.status = "offline";
+          st.detail = "Terminal ping OFFLINE";
+          updated++;
+        }
+      });
+
+      if (updated > 0) {
+        addLog(`Imported Terminal results for ${updated} device(s).`, "ok");
+        showToast(`Synced ${updated} device(s) from Terminal output`);
+        renderAll();
+      } else {
+        showToast("No matching 192.168.100.x IPs found in pasted text");
+      }
+    }
+
+    function getFilteredDevices() {
+      const q = searchTerm.trim().toLowerCase();
+      return devices.filter(d => {
+        if (floorFilter !== "ALL" && d.floor !== floorFilter) return false;
+        const st = state[d.id];
+        if (statusFilter === "online" && st.status !== "online" && st.status !== "warn") return false;
+        if (statusFilter === "offline" && st.status !== "offline") return false;
+        if (statusFilter === "critical" && d.risk !== "critical") return false;
+        if (q) {
+          const hay = [d.unit, d.name, d.brand, d.floor, d.location, d.ip, d.origIp, d.mac, d.bssids, d.ch24, d.ch5, d.notes].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderSparklineSvg(history) {
+      const w = 88, h = 22;
+      if (!history || history.length === 0) {
+        return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><line x1="2" y1="${h/2}" x2="${w-2}" y2="${h/2}" stroke="var(--border-strong)" stroke-dasharray="3 3" stroke-width="1.5"/></svg>`;
+      }
+      const valid = history.filter(v => v !== null);
+      const maxVal = Math.max(50, ...valid);
+      const step = history.length > 1 ? (w - 8) / (history.length - 1) : 0;
+      const pts = [];
+      const dots = [];
+      history.forEach((v, idx) => {
+        const x = 4 + idx * step;
+        if (v === null) {
+          dots.push(`<circle cx="${x.toFixed(1)}" cy="${h - 4}" r="2.3" fill="var(--red)"/>`);
+        } else {
+          const y = h - 4 - ((Math.min(v, maxVal) / maxVal) * (h - 8));
+          pts.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+          dots.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2" fill="var(--green)"/>`);
+        }
+      });
+      const poly = pts.length > 1 ? `<polyline fill="none" stroke="var(--accent)" stroke-width="1.8" points="${pts.join(" ")}"/>` : "";
+      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${poly}${dots.join("")}</svg>`;
+    }
+
+    function statusBadgeHtml(st) {
+      const map = {
+        online: ["pill-online", "Online"],
+        warn: ["pill-warn", "Check"],
+        offline: ["pill-offline", "Offline"],
+        testing: ["pill-testing", "Testing"],
+        idle: ["pill-idle", "Idle"]
+      };
+      const [cls, label] = map[st.status] || map.idle;
+      return `<span class="status-pill ${cls}"><span class="status-dot"></span>${label}</span>`;
+    }
+
+    function renderKpis() {
+      let online = 0, offline = 0, rtts = [];
+      devices.forEach(d => {
+        const st = state[d.id];
+        if (st.status === "online" || st.status === "warn") online++;
+        if (st.status === "offline") offline++;
+        if (st.avgLatency !== null) rtts.push(st.avgLatency);
+      });
+
+      document.getElementById("kpiOnline").textContent = `${online} / ${devices.length}`;
+      document.getElementById("kpiOnlineMeta").textContent = online === devices.length ? "Full fleet reachable" : `${devices.length - online} pending or offline`;
+      document.getElementById("kpiOffline").textContent = String(offline);
+      document.getElementById("kpiOfflineMeta").textContent = offline > 0 ? "Tap Why Offline on red cards" : "Zero timeouts detected";
+
+      if (rtts.length > 0) {
+        const avg = Math.round(rtts.reduce((a, b) => a + b, 0) / rtts.length);
+        const min = Math.min(...rtts);
+        const max = Math.max(...rtts);
+        document.getElementById("kpiAvgMs").textContent = `${avg} ms`;
+        document.getElementById("kpiFastestMeta").textContent = `Range: ${min} ms - ${max} ms`;
+      } else {
+        document.getElementById("kpiAvgMs").textContent = "-- ms";
+        document.getElementById("kpiFastestMeta").textContent = "HTTP probe round-trip";
+      }
+
+      const gw = devices.find(d => d.ip === "192.168.100.1") || devices[0];
+      if (gw && state[gw.id]) {
+        const gst = state[gw.id];
+        const el = document.getElementById("kpiGateway");
+        if (gst.status === "online") {
+          el.textContent = `${gst.latency || "--"} ms`;
+          el.style.color = "var(--green)";
+        } else if (gst.status === "offline") {
+          el.textContent = "DOWN";
+          el.style.color = "var(--red)";
+        } else if (gst.status === "warn") {
+          el.textContent = "Warn";
+          el.style.color = "var(--amber)";
+        } else {
+          el.textContent = "Idle";
+          el.style.color = "var(--text)";
+        }
+      }
+    }
+
+    function renderLatencyChart() {
+      const container = document.getElementById("latencyBars");
+      const maxMs = Math.max(120, ...devices.map(d => state[d.id]?.avgLatency || 0));
+
+      container.innerHTML = devices.map(d => {
+        const st = state[d.id];
+        let pct = 10;
+        let color = "var(--border-strong)";
+        let label = "--";
+
+        if (st.status === "online") {
+          pct = Math.max(18, Math.min(100, Math.round(((st.avgLatency || 10) / maxMs) * 100)));
+          color = "var(--green)";
+          label = `${st.avgLatency}ms`;
+        } else if (st.status === "warn") {
+          pct = Math.max(25, Math.min(100, Math.round(((st.avgLatency || 80) / maxMs) * 100)));
+          color = "var(--amber)";
+          label = st.avgLatency ? `${st.avgLatency}ms` : "Warn";
+        } else if (st.status === "offline") {
+          pct = 100;
+          color = "var(--red)";
+          label = "OFF";
+        } else if (st.status === "testing") {
+          pct = 50;
+          color = "var(--accent)";
+          label = "...";
+        }
+
+        return `
+          <div class="lat-col" onclick="testSingleDevice('${d.id}', false)" title="Click to test ${escapeHtml(d.unit)} ${escapeHtml(d.name)} (${escapeHtml(d.ip)})">
+            <div class="lat-ms" style="color:${st.status === "offline" ? "var(--red)" : "var(--text)"}">${label}</div>
+            <div class="lat-bar-track">
+              <div class="lat-bar-fill" style="height:${pct}%; background:${color};"></div>
+            </div>
+            <div class="lat-name">${escapeHtml(d.unit)} ${escapeHtml(d.name.split(" ")[0])}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCards() {
+      const list = getFilteredDevices();
+      const grid = document.getElementById("viewCards");
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="chart-panel" style="grid-column:1/-1; text-align:center; padding:32px; color:var(--text-muted);">No access points match the active search or filter.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(d => {
+        const st = state[d.id];
+        const riskCls = d.risk === "critical" ? "risk-critical" : (d.risk === "medium" ? "risk-medium" : "risk-low");
+        return `
+          <article class="ap-card status-${st.status}">
+            <div class="card-top">
+              <div>
+                <div class="card-id-row">
+                  <span class="unit-tag">${escapeHtml(d.unit)}</span>
+                  <span class="risk-tag ${riskCls}">${escapeHtml(d.riskLabel || "Standard")}</span>
+                </div>
+                <div class="card-title">${escapeHtml(d.name)}</div>
+                <div class="card-model">${escapeHtml(d.brand)}</div>
+              </div>
+              ${statusBadgeHtml(st)}
+            </div>
+
+            <div class="ip-strip">
+              <div>
+                <div class="ip-main">${escapeHtml(d.ip)}</div>
+                <div class="ip-orig">Factory: ${escapeHtml(d.origIp || "N/A")}</div>
+              </div>
+              <button class="btn btn-sm" onclick="copyText('${escapeHtml(d.ip)}', 'Copied ${escapeHtml(d.ip)}')">Copy IP</button>
+            </div>
+
+            <div class="metrics-row">
+              <div class="metric-box">
+                <div class="metric-label">Latency</div>
+                <div class="metric-val">${st.avgLatency !== null ? st.avgLatency + " ms" : "--"}</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">2.4 GHz</div>
+                <div class="metric-val">${escapeHtml(d.ch24.replace(" (20 MHz)", ""))}</div>
+              </div>
+              <div class="metric-box">
+                <div class="metric-label">5 GHz</div>
+                <div class="metric-val">${escapeHtml(d.ch5.replace(" (80 MHz)", ""))}</div>
+              </div>
+            </div>
+
+            <div class="sparkline-box">
+              <span>${escapeHtml(st.detail)}</span>
+              ${renderSparklineSvg(st.history)}
+            </div>
+
+            <div class="meta-list">
+              <div class="meta-item"><span class="meta-k">Location</span><span class="meta-v">${escapeHtml(d.location)}</span></div>
+              <div class="meta-item"><span class="meta-k">Mode</span><span class="meta-v">${escapeHtml(d.role)}</span></div>
+              <div class="meta-item"><span class="meta-k">Base MAC</span><span class="meta-v mono">${escapeHtml(st.arpMac || d.mac)}</span></div>
+              <div class="meta-item"><span class="meta-k">Wi-Fi BSSIDs</span><span class="meta-v mono">${escapeHtml(d.bssids)}</span></div>
+            </div>
+
+            ${d.notes ? `<div class="note-box">${escapeHtml(d.notes)}</div>` : ""}
+
+            <div class="card-actions">
+              <button class="btn btn-primary" onclick="testSingleDevice('${d.id}', false)" ${st.status === "testing" ? "disabled" : ""}>Test</button>
+              <button class="btn" onclick="testSingleDevice('${d.id}', true)" ${st.status === "testing" ? "disabled" : ""}>Burst</button>
+              <a class="btn" href="http://${encodeURIComponent(d.ip)}" target="_blank" rel="noopener">Admin</a>
+              ${st.status === "offline" || st.status === "warn"
+                ? `<button class="btn btn-danger" onclick="openHelp('${d.id}')">Fix</button>`
+                : `<button class="btn" onclick="openEdit('${d.id}')">Edit</button>`}
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderFloorMap() {
+      const container = document.getElementById("viewMap");
+      const floors = ["Reception / Server", "Piso 3", "Piso 1", "Piso 0 & Garden", "TBD"];
+      const filtered = getFilteredDevices();
+
+      container.innerHTML = floors.map(floor => {
+        const items = filtered.filter(d => d.floor === floor);
+        if (items.length === 0) return "";
+        const onlineCount = items.filter(d => state[d.id].status === "online").length;
+        return `
+          <div class="floor-zone">
+            <div class="floor-header">
+              <div class="floor-title">
+                <span>${escapeHtml(floor)}</span>
+                <span class="unit-tag">${items.length} unit${items.length > 1 ? "s" : ""}</span>
+              </div>
+              <span class="panel-sub">${onlineCount} / ${items.length} online</span>
+            </div>
+            <div class="floor-nodes">
+              ${items.map(d => {
+                const st = state[d.id];
+                return `
+                  <div class="map-node" onclick="testSingleDevice('${d.id}', false)">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                      <strong>${escapeHtml(d.unit)} — ${escapeHtml(d.name)}</strong>
+                      ${statusBadgeHtml(st)}
+                    </div>
+                    <div class="mono" style="font-size:13px; color:var(--accent);">${escapeHtml(d.ip)} <span style="color:var(--text-subtle); font-size:11px;">(orig ${escapeHtml(d.origIp)})</span></div>
+                    <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(d.location)} | ${escapeHtml(d.brand)}</div>
+                    <div class="mono" style="font-size:11px; color:var(--text-subtle);">2.4G: ${escapeHtml(d.ch24)} | 5G: ${escapeHtml(d.ch5)}</div>
+                    <div style="display:flex; gap:6px; margin-top:4px;">
+                      <a class="btn btn-sm" href="http://${encodeURIComponent(d.ip)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">Open Admin</a>
+                      <button class="btn btn-sm" onclick="event.stopPropagation(); openEdit('${d.id}')">Edit</button>
+                      <button class="btn btn-sm" onclick="event.stopPropagation(); openHelp('${d.id}')">Guide</button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTable() {
+      const list = getFilteredDevices();
+      const wrap = document.getElementById("viewTable");
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Status</th>
+              <th>Unit & Name</th>
+              <th>Brand & Model</th>
+              <th>Location</th>
+              <th>Orig -> Target IP</th>
+              <th>Base MAC / BSSIDs</th>
+              <th>Target Channels</th>
+              <th>Latency</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${list.map(d => {
+              const st = state[d.id];
+              return `
+                <tr>
+                  <td>${statusBadgeHtml(st)}</td>
+                  <td><strong>${escapeHtml(d.unit)} ${escapeHtml(d.name)}</strong><div style="font-size:11px;color:var(--text-muted);">${escapeHtml(d.role)}</div></td>
+                  <td>${escapeHtml(d.brand)}</td>
+                  <td>${escapeHtml(d.location)}</td>
+                  <td class="mono"><span style="color:var(--text-subtle);">${escapeHtml(d.origIp)}</span> -> <strong>${escapeHtml(d.ip)}</strong></td>
+                  <td class="mono" style="font-size:11.5px;">${escapeHtml(st.arpMac || d.mac)}<div style="color:var(--text-subtle);">${escapeHtml(d.bssids)}</div></td>
+                  <td style="font-size:11.5px;">2.4G: ${escapeHtml(d.ch24)}<br/>5G: ${escapeHtml(d.ch5)}</td>
+                  <td class="mono">${st.avgLatency !== null ? st.avgLatency + " ms" : "--"}</td>
+                  <td>
+                    <div style="display:flex; gap:5px;">
+                      <button class="btn btn-sm btn-primary" onclick="testSingleDevice('${d.id}', false)">Test</button>
+                      <a class="btn btn-sm" href="http://${encodeURIComponent(d.ip)}" target="_blank" rel="noopener">Admin</a>
+                      <button class="btn btn-sm" onclick="openEdit('${d.id}')">Edit</button>
+                    </div>
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function renderRogueList() {
+      const container = document.getElementById("rogueList");
+      container.innerHTML = ROGUE_TARGETS.map(t => {
+        const rs = rogueState[t.ip] || { status: "idle", detail: "Not scanned yet" };
+        return `
+          <div class="rogue-item ${rs.status}">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong class="mono">${escapeHtml(t.ip)}</strong>
+              <span style="font-size:11px; font-weight:700; color:${rs.status === "detected" ? "var(--red)" : (rs.status === "clean" ? "var(--green)" : "var(--text-muted)")};">
+                ${rs.status === "detected" ? "ALERT" : (rs.status === "clean" ? "CLEAN" : "IDLE")}
+              </span>
+            </div>
+            <div style="font-size:12px; font-weight:600;">${escapeHtml(t.label)}</div>
+            <div style="font-size:11px; color:var(--text-muted);">${escapeHtml(rs.detail)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAll() {
+      renderKpis();
+      renderLatencyChart();
+      renderCards();
+      renderFloorMap();
+      renderTable();
+      renderRogueList();
+      document.getElementById("macScriptBox").textContent = buildMacScript();
+    }
+
+    function setView(view) {
+      currentView = view;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+      document.getElementById("viewCards").classList.toggle("hidden", view !== "cards");
+      document.getElementById("viewMap").classList.toggle("hidden", view !== "map");
+      document.getElementById("viewTable").classList.toggle("hidden", view !== "table");
+      document.getElementById("viewLab").classList.toggle("hidden", view !== "lab");
+    }
+
+    function openEdit(id) {
+      const isNew = !id;
+      const d = isNew ? {
+        id: "ap_" + Date.now(),
+        unit: "AP " + devices.length,
+        name: "",
+        brand: "",
+        floor: "Piso 1",
+        location: "",
+        origIp: "192.168.101.1",
+        ip: "192.168.100.249",
+        role: "Bridge / AP Mode (DHCP OFF)",
+        mac: "",
+        bssids: "",
+        ch24: "Ch 1 (20 MHz)",
+        ch5: "Ch 36 (80 MHz)",
+        risk: "medium",
+        riskLabel: "Custom AP",
+        family: "huawei-ap",
+        notes: ""
+      } : devices.find(x => x.id === id);
+
+      document.getElementById("editModalTitle").textContent = isNew ? "Add New Access Point" : `Edit ${d.unit} — ${d.name}`;
+      document.getElementById("fId").value = isNew ? "" : d.id;
+      document.getElementById("fUnit").value = d.unit;
+      document.getElementById("fName").value = d.name;
+      document.getElementById("fBrand").value = d.brand;
+      document.getElementById("fFloor").value = d.floor;
+      document.getElementById("fLocation").value = d.location;
+      document.getElementById("fIp").value = d.ip;
+      document.getElementById("fOrigIp").value = d.origIp;
+      document.getElementById("fRole").value = d.role;
+      document.getElementById("fMac").value = d.mac;
+      document.getElementById("fBssids").value = d.bssids;
+      document.getElementById("fCh24").value = d.ch24;
+      document.getElementById("fCh5").value = d.ch5;
+      document.getElementById("fNotes").value = d.notes;
+      document.getElementById("btnDeleteDevice").style.display = isNew ? "none" : "inline-flex";
+      document.getElementById("editModal").classList.add("open");
+    }
+
+    function openHelp(id) {
+      const d = devices.find(x => x.id === id);
+      if (!d) return;
+      const pb = TROUBLESHOOT_PLAYBOOKS[d.family] || TROUBLESHOOT_PLAYBOOKS["huawei-ap"];
+      document.getElementById("helpModalTitle").textContent = `${d.unit} ${d.name} (${d.ip}) — ${pb.title}`;
+      document.getElementById("helpModalBody").innerHTML = `
+        <div class="note-box"><strong>Device:</strong> ${escapeHtml(d.brand)} | <strong>Location:</strong> ${escapeHtml(d.location)} | <strong>Base MAC:</strong> <span class="mono">${escapeHtml(d.mac)}</span></div>
+        <ol style="padding-left: 18px; display: flex; flex-direction: column; gap: 8px; color: var(--text);">
+          ${pb.steps.map(s => `<li>${escapeHtml(s)}</li>`).join("")}
+        </ol>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;">
+          <button class="btn btn-primary btn-sm" onclick="closeModal('helpModal'); testSingleDevice('${d.id}', true)">Run Deep Burst Test</button>
+          <a class="btn btn-sm" href="http://${encodeURIComponent(d.ip)}" target="_blank" rel="noopener">Open http://${escapeHtml(d.ip)}</a>
+          <button class="btn btn-sm" onclick="closeModal('helpModal'); setView('lab')">Open Subnet Hunter</button>
+        </div>
+      `;
+      document.getElementById("helpModal").classList.add("open");
+    }
+
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove("open");
+    }
+
+    function copyText(text, toastMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(toastMsg)).catch(() => fallbackCopy(text, toastMsg));
+      } else {
+        fallbackCopy(text, toastMsg);
+      }
+    }
+
+    function fallbackCopy(text, toastMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(toastMsg);
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCsv() {
+      const headers = ["Unit", "Name", "Brand & Model", "Floor", "Location", "Original LAN IP", "Target IP", "Mode", "Base MAC", "Wi-Fi BSSIDs", "Target 2.4G", "Target 5G", "Live Status", "Avg Latency (ms)", "Last Checked", "Notes"];
+      const rows = devices.map(d => {
+        const st = state[d.id];
+        return [d.unit, d.name, d.brand, d.floor, d.location, d.origIp, d.ip, d.role, st.arpMac || d.mac, d.bssids, d.ch24, d.ch5, st.status, st.avgLatency ?? "", st.lastChecked ?? "", d.notes]
+          .map(v => `"${String(v || "").replace(/"/g, '""')}"`).join(",");
+      });
+      const csv = [headers.join(","), ...rows].join("\n");
+      downloadFile("hotel_riviera_ap_audit.csv", csv, "text/csv;charset=utf-8");
+      showToast("Exported hotel_riviera_ap_audit.csv");
+    }
+
+    function exportJson() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        subnet: "192.168.100.0/24",
+        devices: devices.map(d => ({ ...d, liveState: state[d.id] }))
+      };
+      downloadFile("hotel_riviera_ap_audit.json", JSON.stringify(payload, null, 2), "application/json");
+      showToast("Exported hotel_riviera_ap_audit.json");
+    }
+
+    // Event bindings
+    document.getElementById("btnTestAll").addEventListener("click", () => testAllDevices(false));
+    document.getElementById("btnDeepAll").addEventListener("click", () => testAllDevices(true));
+    document.getElementById("btnRogueScan").addEventListener("click", runRogueScan);
+    document.getElementById("btnTheme").addEventListener("click", toggleTheme);
+    document.getElementById("btnAddDevice").addEventListener("click", () => openEdit(null));
+    document.getElementById("btnExportCsv").addEventListener("click", exportCsv);
+    document.getElementById("btnExportJson").addEventListener("click", exportJson);
+    document.getElementById("btnRunSweep").addEventListener("click", () => runSubnetSweep());
+    document.getElementById("btnSweepDhcp").addEventListener("click", () => runSubnetSweep(2, 60));
+    document.getElementById("btnStopSweep").addEventListener("click", () => { sweepAbort = true; showToast("Stopping sweep..."); });
+    document.getElementById("btnCopyMacScript").addEventListener("click", () => copyText(buildMacScript(), "Copied macOS Zsh audit script"));
+    document.getElementById("btnImportArp").addEventListener("click", parseArpImport);
+    document.getElementById("btnTestInternet").addEventListener("click", () => testInternetUplink(false));
+    document.getElementById("btnClearLog").addEventListener("click", () => { document.getElementById("logBox").innerHTML = ""; });
+    document.getElementById("btnCopyServeCmd").addEventListener("click", () => copyText("python3 -m http.server 8080", "Copied local server command"));
+
+    document.getElementById("btnResetDefaults").addEventListener("click", () => {
+      if (!confirm("Reset AP inventory back to Hotel Riviera defaults?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      devices = JSON.parse(JSON.stringify(DEFAULT_DEVICES));
+      devices.forEach(d => {
+        if (!state[d.id]) {
+          state[d.id] = { status: "idle", latency: null, avgLatency: null, jitter: null, successRate: null, history: [], detail: "Not tested yet", lastChecked: null, arpMac: null };
+        }
+      });
+      renderAll();
+      showToast("Inventory reset to defaults");
+    });
+
+    document.getElementById("searchInput").addEventListener("input", e => {
+      searchTerm = e.target.value;
+      renderCards();
+      renderFloorMap();
+      renderTable();
+    });
+
+    document.getElementById("floorFilters").addEventListener("click", e => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      floorFilter = btn.dataset.floor;
+      document.querySelectorAll("#floorFilters .chip").forEach(c => c.classList.toggle("active", c === btn));
+      renderCards();
+      renderFloorMap();
+      renderTable();
+    });
+
+    document.getElementById("statusFilters").addEventListener("click", e => {
+      const btn = e.target.closest(".chip");
+      if (!btn) return;
+      statusFilter = btn.dataset.status;
+      document.querySelectorAll("#statusFilters .chip").forEach(c => c.classList.toggle("active", c === btn));
+      renderCards();
+      renderFloorMap();
+      renderTable();
+    });
+
+    document.getElementById("selectPoll").addEventListener("change", e => {
+      clearInterval(pollTimer);
+      const ms = Number(e.target.value);
+      if (ms > 0) {
+        addLog(`Auto-poll enabled every ${ms / 1000}s`, "info");
+        pollTimer = setInterval(() => testAllDevices(false), ms);
+      } else {
+        addLog("Auto-poll disabled", "info");
+      }
+    });
+
+    document.getElementById("editForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const existingId = document.getElementById("fId").value;
+      const origIpVal = document.getElementById("fOrigIp").value.trim();
+      const risk = origIpVal === "192.168.100.1" && document.getElementById("fIp").value.trim() !== "192.168.100.1" ? "critical" : "medium";
+      const obj = {
+        id: existingId || ("ap_" + Date.now()),
+        unit: document.getElementById("fUnit").value.trim(),
+        name: document.getElementById("fName").value.trim(),
+        brand: document.getElementById("fBrand").value.trim(),
+        floor: document.getElementById("fFloor").value,
+        location: document.getElementById("fLocation").value.trim(),
+        ip: document.getElementById("fIp").value.trim(),
+        origIp: origIpVal,
+        role: document.getElementById("fRole").value.trim(),
+        mac: document.getElementById("fMac").value.trim(),
+        bssids: document.getElementById("fBssids").value.trim(),
+        ch24: document.getElementById("fCh24").value.trim(),
+        ch5: document.getElementById("fCh5").value.trim(),
+        notes: document.getElementById("fNotes").value.trim(),
+        risk: existingId ? (devices.find(x => x.id === existingId)?.risk || risk) : risk,
+        riskLabel: origIpVal === "192.168.100.1" ? "CRITICAL: 100.1 Clash" : `Resets to ${origIpVal.split(".").slice(-2).join(".") || "factory"}`,
+        family: existingId ? (devices.find(x => x.id === existingId)?.family || "huawei-ap") : "huawei-ap"
+      };
+
+      if (existingId) {
+        const idx = devices.findIndex(x => x.id === existingId);
+        if (idx >= 0) devices[idx] = obj;
+      } else {
+        devices.push(obj);
+        state[obj.id] = { status: "idle", latency: null, avgLatency: null, jitter: null, successRate: null, history: [], detail: "Not tested yet", lastChecked: null, arpMac: null };
+      }
+
+      saveDevices();
+      closeModal("editModal");
+      renderAll();
+      showToast("Saved AP configuration");
+    });
+
+    document.getElementById("btnDeleteDevice").addEventListener("click", () => {
+      const id = document.getElementById("fId").value;
+      if (!id || !confirm("Remove this device from the dashboard?")) return;
+      devices = devices.filter(d => d.id !== id);
+      delete state[id];
+      saveDevices();
+      closeModal("editModal");
+      renderAll();
+      showToast("Removed device");
+    });
+
+    // Close modals on backdrop click or Escape
+    ["editModal", "helpModal"].forEach(mid => {
+      document.getElementById(mid).addEventListener("click", e => {
+        if (e.target.id === mid) closeModal(mid);
+      });
+    });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        closeModal("editModal");
+        closeModal("helpModal");
+      }
+    });
+
+    // Init
+    initTheme();
+    if (location.protocol === "https:") {
+      document.getElementById("protocolBanner").classList.add("show");
+    }
+    renderAll();
+    addLog("Dashboard ready. Open locally on Hotel Riviera Wi-Fi and press Test All APs.", "info");
+  </script>
+</body>
+</html>
